@@ -1,0 +1,325 @@
+board: 6x CNC Controller
+name: 6x Default
+stepping:
+  engine: I2S_STREAM
+  idle_ms: 255
+  pulse_us: 4
+  dir_delay_us: 1
+  disable_delay_us: 0
+
+axes:
+  shared_stepper_disable_pin: NO_PIN
+  x:
+    steps_per_mm: 160.000
+    max_rate_mm_per_min: 10000.000
+    acceleration_mm_per_sec2: 400.000
+    max_travel_mm: 730.000
+    soft_limits: true
+    homing:
+      cycle: 2
+      positive_direction: true
+      mpos_mm: 730.000
+      feed_mm_per_min: 100.000
+      seek_mm_per_min: 1500.000
+      settle_ms: 500
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+
+    motor0:
+      limit_neg_pin: gpio.26:low:pu
+      limit_pos_pin: NO_PIN
+      limit_all_pin: NO_PIN
+      hard_limits: true
+      pulloff_mm: 3.000
+      standard_stepper:
+        step_pin: I2SO.2
+        direction_pin: I2SO.1
+        disable_pin: I2SO.0
+
+  y:
+    steps_per_mm: 160.000
+    max_rate_mm_per_min: 10000.000
+    acceleration_mm_per_sec2: 400.000
+    max_travel_mm: 1145.000
+    # max_travel_mm: 1250.000 #MAX TRAVEL
+    soft_limits: true
+    homing:
+      cycle: 2
+      positive_direction: true
+      mpos_mm: 1145.000
+      # mpos_mm: 1250.000
+      feed_mm_per_min: 100.000
+      seek_mm_per_min: 2000.000
+      settle_ms: 500
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+
+    motor0:
+      limit_neg_pin: gpio.33:low:pu
+      limit_pos_pin: NO_PIN
+      limit_all_pin: NO_PIN
+      hard_limits: true
+      pulloff_mm: 3.000
+      standard_stepper:
+        step_pin: I2SO.5
+        direction_pin: I2SO.4:low
+        disable_pin: I2SO.7
+
+    motor1:
+      pulloff_mm: 3.000
+      hard_limits: true
+      standard_stepper:
+        step_pin: I2SO.10
+        direction_pin: I2SO.9:low
+        disable_pin: I2SO.8
+  # z:
+  #   steps_per_mm: 400.000
+  #   max_rate_mm_per_min: 5000.000
+  #   acceleration_mm_per_sec2: 100.000
+  #   max_travel_mm: 300.000
+  #   soft_limits: false
+  #   homing:
+  #     cycle: 1
+  #     positive_direction: true
+  #     mpos_mm: 150.000
+  #     feed_mm_per_min: 100.000
+  #     seek_mm_per_min: 800.000
+  #     settle_ms: 500
+  #     seek_scaler: 1.100
+  #     feed_scaler: 1.100
+
+  #   motor0:
+  #     limit_neg_pin: gpio.33:low    
+  #     limit_pos_pin: NO_PIN
+  #     limit_all_pin: NO_PIN
+  #     hard_limits: false
+  #     pulloff_mm: 1.000
+  #     standard_stepper:
+  #       step_pin: I2SO.10
+  #       direction_pin: I2SO.9
+  #       disable_pin: I2SO.8
+        
+  z:
+    steps_per_mm: 400.000
+    max_rate_mm_per_min: 2200.000
+    acceleration_mm_per_sec2: 75.000
+    max_travel_mm: 135.000
+    soft_limits: true
+    homing:
+      cycle: 1
+      positive_direction: true
+      mpos_mm: 0
+      feed_mm_per_min: 100.000
+      seek_mm_per_min: 500.000
+      settle_ms: 500
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+
+    motor0:
+      limit_neg_pin: gpio.32:low
+      limit_pos_pin: NO_PIN
+      limit_all_pin: NO_PIN
+      hard_limits: true
+      pulloff_mm: 3.000
+      standard_stepper:
+        step_pin: I2SO.13
+        direction_pin: I2SO.12:low
+        disable_pin: I2SO.15
+
+  a:
+    steps_per_mm: 808.000
+    max_rate_mm_per_min: 5000.000
+    acceleration_mm_per_sec2: 100.000
+    max_travel_mm: 200.000
+    soft_limits: false
+    homing:
+      cycle: -1
+      positive_direction: false
+      mpos_mm: 150.000
+      feed_mm_per_min: 100.000
+      seek_mm_per_min: 500.000
+      settle_ms: 500
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+
+    motor0:
+      limit_neg_pin: gpio.35:low
+      limit_pos_pin: NO_PIN
+      limit_all_pin: NO_PIN
+      hard_limits: false
+      pulloff_mm: 3.000
+      standard_stepper:
+        step_pin: I2SO.18
+        direction_pin: I2SO.17
+        disable_pin: I2SO.16
+
+  b:      
+    steps_per_mm: 808.000
+    max_rate_mm_per_min: 5000.000
+    acceleration_mm_per_sec2: 100.000
+    max_travel_mm: 200.000
+    soft_limits: false
+    homing:
+      cycle: -1
+      positive_direction: false
+      mpos_mm: 150.000
+      feed_mm_per_min: 100.000
+      seek_mm_per_min: 800.000
+      settle_ms: 500
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+
+    motor0:
+      limit_neg_pin: NO_PIN
+      limit_pos_pin: NO_PIN
+      limit_all_pin: NO_PIN
+      hard_limits: false
+      pulloff_mm: 3.000
+      standard_stepper:
+        step_pin: I2SO.21
+        direction_pin: I2SO.20
+        disable_pin: I2SO.23
+
+i2so:
+  bck_pin: gpio.22
+  data_pin: gpio.21
+  ws_pin: gpio.17
+
+spi:
+  miso_pin: gpio.19
+  mosi_pin: gpio.23
+  sck_pin: gpio.18
+
+sdcard:
+  card_detect_pin: NO_PIN
+  cs_pin: gpio.5
+  
+probe:
+  pin: gpio.39:low
+  toolsetter_pin: gpio.36
+  check_mode_start: true
+
+# atc_manual:
+#   safe_z_mpos_mm: -1.000000
+#   probe_seek_rate_mm_per_min: 400.000000
+#   probe_feed_rate_mm_per_min: 80.000000
+#   change_mpos_mm: 0 0 0.000
+#   ets_mpos_mm: 730.000 1145.000 -82.000
+#   ets_rapid_z_mpos_mm: -30.000000
+
+# Using MOSFETs (Check Spindle Pin Usage
+coolant:
+  flood_pin: gpio.4
+  mist_pin: gpio.12
+  delay_ms: 0
+
+start:
+  must_home: true
+
+control:
+  safety_door_pin: NO_PIN
+  reset_pin: gpio.34
+
+## Begin Huanyang  
+uart1:
+  txd_pin: gpio.15
+  rxd_pin: gpio.16
+  rts_pin: gpio.14
+  baud: 9600
+  mode: 8N1
+
+YL620:
+  uart_num: 1
+  modbus_id: 1
+  tool_num: 0
+  speed_map: 0=0% 0=10% 2400=10% 24000=100%
+  off_on_alarm: false
+  spinup_ms: 30000
+  spindown_ms: 1000
+  # disable_with_s0: false
+  # s0_with_disable: true
+  # atc: atc_manual
+
+# #begin PWM
+# pwm:
+#   pwm_hz: 5000
+#   direction_pin: gpio.15
+#   output_pin: gpio.13
+#   enable_pin: gpio.14
+#   disable_with_s0: false
+#   s0_with_disable: true
+#   spinup_ms: 0
+#   spindown_ms: 0
+#   tool_num: 0
+#   speed_map: 0=0.000% 10000=100.000%
+#   off_on_alarm: false
+  
+# #begin Laser
+Laser:
+  pwm_hz: 5000
+  output_pin: gpio.13
+  enable_pin: NO_PIN
+  disable_with_s0: false
+  s0_with_disable: true
+  tool_num: 100
+  speed_map: 0=0.000% 255=100.000%
+  off_on_alarm: true
+  
+# #begin 10V
+# 10V:
+  # forward_pin: gpio.15
+  # reverse_pin: gpio.14
+  # pwm_hz: 5000
+  # output_pin: gpio.13
+  # enable_pin: NO_PIN
+  # direction_pin: NO_PIN
+  # disable_with_s0: false
+  # s0_with_disable: true
+  # spinup_ms: 0
+  # spindown_ms: 0  
+  # tool_num: 0
+  # speed_map: 0=0.000% 1000=0.000% 24000=100.000%
+  # off_on_alarm: false
+
+uart2:
+  txd_pin: gpio.27
+  rxd_pin: gpio.25
+  rts_pin: NO_PIN
+  cts_pin: NO_PIN
+  baud: 1000000
+  mode: 8N1
+
+uart_channel2:
+  report_interval_ms: 75
+  uart_num: 2
+
+atc_rapidchange:
+  alignment: X_AXIS
+  direction: NEGATIVE
+  number_of_pockets: 4
+  pocket_offset: 45.000
+  x_pocket_1: 610.500
+  y_pocket_1: 1144.000
+  z_engage: -92.000
+  z_traverse: -1.000
+  z_safe_clearance: -1.000
+  engage_feed_rate: 2200
+  load_rpm: 2450
+  unload_rpm: 2600
+  tool_setter_enabled: true
+  x_tool_setter: 730
+  y_tool_setter: 1145
+  z_seek_start: -10.000
+  z_safe_tool_setter: -1.000
+  set_tool_offset: -45.000
+  seek_feed_rate: 300
+  seek_retreat: 5
+  set_feed_rate: 100
+  set_tool_max_travel: 40
+  x_atc_manual: 0
+  y_atc_manual: 0
+  check_tool_unloaded: true
+  check_tool_unloaded_max_travel: 70.000
+  check_tool_unloaded_distance: -60.000
+  check_tool_unloaded_seek_feedrate: 500
+# G53 G01 X610.500 Y1144.00 Z0 F5000

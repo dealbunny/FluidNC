@@ -26,28 +26,14 @@ namespace ATCs {
 
     private:
         // config items
-        // float              _safe_z           = 50.0;
-        // float              _probe_seek_rate  = 200.0;
-        // float              _probe_feed_rate  = 80.0;
-        // std::vector<float> _ets_mpos         = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
-        // std::vector<float> _change_mpos      = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };  // manual tool change location
-        // float              _ets_rapid_z_mpos = 0;
+        bool    _is_OK                   = false;
+        uint8_t _prev_tool               = 0;  // TODO This could be a NV setting
+        bool    _have_tool_setter_offset = false;
 
-        // bool    _is_OK                   = false;
-        // uint8_t _prev_tool               = 0;  // TODO This could be a NV setting
-        // bool    _have_tool_setter_offset = false;
-        // float   _tool_setter_offset      = 0.0;  // have we established an offset.
-        // float   _tool_setter_position[MAX_N_AXIS];
-
-        // void move_to_change_location();
-        // void move_to_safe_z();
-        // void move_over_toolsetter();
-        // void ets_probe();
-        // void reset();
+        void reset();
 
         float calculate_tool_pos(uint8_t axis, uint8_t tool_num, float ref_value);
         float get_manual_pos(uint8_t axis);
-
         struct StoredState {
             CoolantState coolant;
             Distance     distance;
@@ -57,7 +43,7 @@ namespace ATCs {
 
         enum SpinState { CW = 3, CCW = 4, STOP = 5 };
         StoredState stored_state;
-        uint8_t current_tool;
+        uint8_t _current_tool;
 
         void  spin_cw(int speed);
         void  spin_ccw(int speed);
@@ -73,7 +59,6 @@ namespace ATCs {
         void  open_dust_cover_output(bool open);
         void  load_tool(uint32_t tool_num);
 
-        //TODO 
         void  set_tlo();
         float get_current_tlo();
         float set_current_tlo(float tlo);
