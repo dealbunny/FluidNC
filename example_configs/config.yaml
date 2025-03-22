@@ -238,7 +238,7 @@ YL620:
   spindown_ms: 1000
   # disable_with_s0: false
   # s0_with_disable: true
-  # atc: atc_manual
+  atc: atc_rapidchange
 
 # #begin PWM
 # pwm:

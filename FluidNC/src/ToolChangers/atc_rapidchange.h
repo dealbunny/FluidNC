@@ -53,7 +53,7 @@ namespace ATCs {
         void  rapid_to_pocket_xy(uint32_t tool_num);
         void  rapid_to_z(float position);
         void  linear_to_z(float position, int feedrate);
-        void  message_start(uint8_t new_tool, bool pre_select, bool set_tool);
+        void  message_start(uint8_t new_tool);
         void  open_dust_cover(bool open);
         void  open_dust_cover_axis(bool open);
         void  open_dust_cover_output(bool open);
@@ -65,7 +65,6 @@ namespace ATCs {
 
         void set_current_tool(uint8_t tool_num);
 
-        // void set_tool();
         void record_program_state();
         void restore_program_state();
         void set_tool_change_state();

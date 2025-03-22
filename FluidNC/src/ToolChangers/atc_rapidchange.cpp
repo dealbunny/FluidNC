@@ -129,7 +129,7 @@ namespace ATCs {
     }
 
     bool RapidChange_ATC::tool_change(uint8_t new_tool, bool pre_select, bool set_tool) {
-        _current_tool = pre_select;
+        _current_tool = gc_state.current_tool;
 
         protocol_buffer_synchronize();  // wait for all motion to complete
         _macro.erase();                 // clear previous gcode
@@ -144,7 +144,7 @@ namespace ATCs {
             return true;
         }
 
-        message_start(new_tool, pre_select, set_tool);
+        message_start(new_tool);
 
         try {
             _prev_tool = new_tool;
@@ -173,9 +173,9 @@ namespace ATCs {
         return false;
     }
 
-    void RapidChange_ATC::message_start(uint8_t new_tool, bool pre_select, bool set_tool) {
+    void RapidChange_ATC::message_start(uint8_t new_tool) {
         char tool_msg[20];
-        sprintf(tool_msg, "CURRENT TOOL: %d", pre_select);
+        sprintf(tool_msg, "CURRENT TOOL: %d", _current_tool);
         log_info(tool_msg);
         sprintf(tool_msg, "SELECTED TOOL: %d", new_tool);
         log_info(tool_msg);
@@ -351,6 +351,7 @@ namespace ATCs {
     
     void RapidChange_ATC::set_current_tool(uint8_t tool_num) {
         _current_tool = tool_num;
+        // gc_state.current_tool = tool_num;
     }
     
     void RapidChange_ATC::unload_tool() {
