@@ -129,6 +129,8 @@ namespace ATCs {
     }
 
     bool RapidChange_ATC::tool_change(uint8_t new_tool, bool pre_select, bool set_tool) {
+        bool spindle_was_on = false;
+        
         _current_tool = gc_state.current_tool == -1 ? 0 : gc_state.current_tool;
 
         protocol_buffer_synchronize();  // wait for all motion to complete
@@ -151,6 +153,9 @@ namespace ATCs {
             _macro.addf("#<start_x >= #<_x>");
             _macro.addf("#<start_y >= #<_y>");
             _macro.addf("#<start_z >= #<_z>");
+            if (gc_state.modal.spindle != SpindleState::Disable) {
+                spindle_was_on = true;
+            }
 
             record_program_state();
             set_tool_change_state();
@@ -168,6 +173,10 @@ namespace ATCs {
                 _macro.addf("G0Z#<start_z>");
             }
             
+            if (spindle_was_on) {
+                _macro.addf("M3");  // spindle should handle spinup delay
+            }
+
             _macro.addf("(MSG : Install tool #%d)", new_tool);
             _macro.run(nullptr);
             _prev_tool = new_tool;
@@ -295,7 +304,18 @@ namespace ATCs {
         // Set the tool offset with a double probe, seek then set
         rapid_to_z(_z_safe_tool_setter);
         rapid_to_tool_setter_xy();
-        rapid_to_z(_z_seek_start);
+
+        execute_linef(true, "G4 P1.5");
+        if(_z_seek_start < -1.0) {
+            execute_linef(true, "G91 F%d Z%5.3f", _set_feed_rate, -1.0);
+            execute_linef(true, "G4 P0.5");
+            linear_to_z(_z_seek_start, _seek_feed_rate*2);
+        } else {
+            linear_to_z(_z_seek_start, _set_feed_rate);
+        }
+        execute_linef(true, "G4 P0.5");
+
+        // execute_linef(true, "G4 P0.5");
         execute_linef(true, "G38.2 G91 F%d Z%5.3f", _seek_feed_rate, -1 * _set_tool_max_travel);
         execute_linef(true, "G91 G0 Z%d", _seek_retreat);
         execute_linef(true, "G38.2 G91 F%d Z%5.3f", _set_feed_rate, -1 * (_seek_retreat + 2));
@@ -330,7 +350,17 @@ namespace ATCs {
         spin_stop();
         // Set the tool offset with a double probe, seek then set
         rapid_to_tool_setter_xy();
-        rapid_to_z(_z_seek_start);
+
+        execute_linef(true, "G4 P1.5");
+        if(_z_seek_start < -1.0) {
+            execute_linef(true, "G91 F%d Z%5.3f", _set_feed_rate, -1.0);
+            execute_linef(true, "G4 P0.5");
+            linear_to_z(_z_seek_start, _seek_feed_rate*2);
+        } else {
+            linear_to_z(_z_seek_start, _set_feed_rate);
+        }
+        execute_linef(true, "G4 P0.5");
+        
         execute_linef(true, "G38.2 G91 F%d Z%5.3f", _check_tool_unloaded_seek_feedrate, -1 * _check_tool_unloaded_max_travel);
         execute_linef(true, "G91 G0 Z%d", _seek_retreat);
     
@@ -449,12 +479,12 @@ namespace ATCs {
     
     void RapidChange_ATC::spin_cw(int speed) {
         execute_linef(false, "M3 S%d", speed);
-        execute_linef(true, "G4 P1");
+        execute_linef(true, "G4 P3");
     }
     
     void RapidChange_ATC::spin_ccw(int speed) {
         execute_linef(false, "M4 S%d", speed);
-        execute_linef(true, "G4 P1");
+        execute_linef(true, "G4 P3");
     }
     
     void RapidChange_ATC::spin_stop() {

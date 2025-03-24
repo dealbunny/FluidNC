@@ -102,7 +102,7 @@ axes:
   z:
     steps_per_mm: 400.000
     max_rate_mm_per_min: 2200.000
-    acceleration_mm_per_sec2: 75.000
+    acceleration_mm_per_sec2: 125.000
     max_travel_mm: 135.000
     soft_limits: true
     homing:
@@ -234,7 +234,7 @@ YL620:
   tool_num: 0
   speed_map: 0=0% 0=10% 2400=10% 24000=100%
   off_on_alarm: false
-  spinup_ms: 30000
+  spinup_ms: 3000
   spindown_ms: 1000
   # disable_with_s0: false
   # s0_with_disable: true
@@ -298,9 +298,9 @@ atc_rapidchange:
   direction: NEGATIVE
   number_of_pockets: 4
   pocket_offset: 45.000
-  x_pocket_1: 612.200
-  y_pocket_1: 1144.000
-  z_engage: -92.000
+  x_pocket_1: 612.700
+  y_pocket_1: 1144.700
+  z_engage: -100.000
   z_traverse: -1.000
   z_safe_clearance: -1.000
   engage_feed_rate: 2200
@@ -319,8 +319,9 @@ atc_rapidchange:
   x_atc_manual: 0
   y_atc_manual: 0
   check_tool_unloaded: true
-  check_tool_unloaded_max_travel: 70.000
+  check_tool_unloaded_max_travel: 71.000
   check_tool_unloaded_distance: -60.000
-  check_tool_unloaded_seek_feedrate: 500
+  check_tool_unloaded_seek_feedrate: 600
 # G53 G01 X612.200 Y1144.00 Z0 F5000
+# G53 G01 X477.200 Y1144.00 Z0 F5000
 # G53 G01 Z-92 F500

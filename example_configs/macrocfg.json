@@ -1,0 +1,74 @@
+[
+ {
+  "name": "ATC INIT",
+  "glyph": "key",
+  "filename": "/atc_init.g",
+  "target": "ESP",
+  "class": "btn btn-info",
+  "index": 0
+ },
+ {
+  "name": "ATC END",
+  "glyph": "exit",
+  "filename": "/atc_end.g",
+  "target": "ESP",
+  "class": "btn btn-danger",
+  "index": 1
+ },
+ {
+  "name": "Probe",
+  "glyph": "screenshot",
+  "filename": "/probe.g",
+  "target": "ESP",
+  "class": "btn btn-primary",
+  "index": 2
+ },
+ {
+  "name": "Laser",
+  "glyph": "star",
+  "filename": "/zLaser.g",
+  "target": "ESP",
+  "class": "btn btn-warning",
+  "index": 3
+ },
+ {
+  "name": "Zero",
+  "glyph": "open",
+  "filename": "/zero.g",
+  "target": "ESP",
+  "class": "btn-default",
+  "index": 4
+ },
+ {
+  "name": "Work",
+  "glyph": "save",
+  "filename": "/work-position.g",
+  "target": "ESP",
+  "class": "btn-default",
+  "index": 5
+ },
+ {
+  "name": "",
+  "glyph": "",
+  "filename": "",
+  "target": "",
+  "class": "",
+  "index": 6
+ },
+ {
+  "name": "",
+  "glyph": "",
+  "filename": "",
+  "target": "",
+  "class": "",
+  "index": 7
+ },
+ {
+  "name": "",
+  "glyph": "",
+  "filename": "",
+  "target": "",
+  "class": "",
+  "index": 8
+ }
+]
