@@ -44,7 +44,8 @@ namespace ATCs {
         enum SpinState { CW = 3, CCW = 4, STOP = 5 };
         StoredState stored_state;
         uint8_t _current_tool;
-
+        float _tool_length_offset;
+        
         void  spin_cw(int speed);
         void  spin_ccw(int speed);
         void  spin_stop();
@@ -95,9 +96,9 @@ namespace ATCs {
         int _unload_rpm;
 
         // enabled options
-        bool _dust_cover_enabled;
-        bool _tool_recognition_enabled;
-        bool _tool_setter_enabled;
+        bool _dust_cover_enabled = false;
+        bool _tool_recognition_enabled = false;
+        bool _tool_setter_enabled = false;
 
         // tool touch off
         float _set_tool_offset;
@@ -116,7 +117,7 @@ namespace ATCs {
         int   _dust_cover_axis = 3;
         float _dust_cover_open_position;
         float _dust_cover_closed_position;
-        bool  _dust_cover_use_output;
+        bool  _dust_cover_use_output = false;
         Pin   _dust_cover_pin;
 
         // tool recognition
@@ -127,7 +128,7 @@ namespace ATCs {
         float _x_atc_manual;
         float _y_atc_manual;
 
-        bool  _check_tool_unloaded;
+        bool  _check_tool_unloaded = false;
         float _check_tool_unloaded_max_travel;
         float _check_tool_unloaded_distance;
         int   _check_tool_unloaded_seek_feedrate;

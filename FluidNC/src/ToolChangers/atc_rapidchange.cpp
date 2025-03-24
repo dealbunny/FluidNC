@@ -129,7 +129,7 @@ namespace ATCs {
     }
 
     bool RapidChange_ATC::tool_change(uint8_t new_tool, bool pre_select, bool set_tool) {
-        _current_tool = gc_state.current_tool;
+        _current_tool = gc_state.current_tool == -1 ? 0 : gc_state.current_tool;
 
         protocol_buffer_synchronize();  // wait for all motion to complete
         _macro.erase();                 // clear previous gcode
@@ -147,7 +147,6 @@ namespace ATCs {
         message_start(new_tool);
 
         try {
-            _prev_tool = new_tool;
             // save current location, so we can return after the tool change.
             _macro.addf("#<start_x >= #<_x>");
             _macro.addf("#<start_y >= #<_y>");
@@ -161,12 +160,17 @@ namespace ATCs {
             open_dust_cover(false);
             restore_program_state();
 
-            // return to location before the tool change
-            _macro.addf("G0X#<start_x>Y#<start_y>");
-            _macro.addf("G0Z#<start_z>");
-
+            if(_prev_tool == 0) {
+                execute_linef(true, "G53 G0 X%5.3f Y%5.3f", _x_atc_manual, _y_atc_manual);
+            } else if(new_tool != 0){
+                // return to location before the tool change
+                _macro.addf("G0X#<start_x>Y#<start_y>");
+                _macro.addf("G0Z#<start_z>");
+            }
+            
+            _macro.addf("(MSG : Install tool #%d)", new_tool);
             _macro.run(nullptr);
-
+            _prev_tool = new_tool;
             return true;
         } catch (...) { log_info("Exception caught"); }
 
@@ -189,12 +193,21 @@ namespace ATCs {
     }
 
     void RapidChange_ATC::execute_linef(bool sync_after, const char* format, ...) {
+        char gc_line[30];
         va_list args;
         va_start(args, format);
-
-        _macro.addf(format, args);
-
-        if(sync_after) {
+        int length = vsprintf(gc_line, format, args); 
+    
+        // remove
+        log_info(gc_line);   
+    
+        gc_line[length] = '\n';
+        gc_line[length + 1] = '\0';
+        va_end(args);
+    
+        gc_execute_line(gc_line);
+    
+        if (sync_after) {
             protocol_buffer_synchronize();
         }
     }
@@ -286,21 +299,22 @@ namespace ATCs {
         execute_linef(true, "G38.2 G91 F%d Z%5.3f", _seek_feed_rate, -1 * _set_tool_max_travel);
         execute_linef(true, "G91 G0 Z%d", _seek_retreat);
         execute_linef(true, "G38.2 G91 F%d Z%5.3f", _set_feed_rate, -1 * (_seek_retreat + 2));
-    
+        
+        char message[100];
         float* m_pos = get_mpos();
         float m_pos_z = m_pos[Z_AXIS];
         float tlo = m_pos_z;
-    
+
         set_current_tlo(tlo);
-        char message[40];
-        sprintf(message, "Saved/Fetched TLO: %f", get_current_tlo());
-        log_info(message);
-    
+
+        // TLO is simply the difference between the tool1 probe and the new tool probe.    
         execute_linef(false, "G43.1 Z%5.3f", tlo);
-    
-        execute_linef(true, "G10 L20 P0 Z%5.3f", _set_tool_offset);
+        //execute_linef(true, "G10 L20 P0 Z%5.3f", rapid_change->_set_tool_offset);
         execute_linef(true, "G90 G0");
-    
+
+        sprintf(message, "TLO Pos: %.3f", tlo, gc_state.tool_length_offset);
+        log_info(message);
+
         // And rise all the way because we are done
         rapid_to_z(_z_safe_clearance);
     }
@@ -340,18 +354,20 @@ namespace ATCs {
     }
 
     float RapidChange_ATC::get_current_tlo() {
-        return gc_state.tool_length_offset;
+        return _tool_length_offset;
     }
     
     float RapidChange_ATC::set_current_tlo(float tlo) {
-        gc_state.tool_length_offset = tlo;
-        memset(&gc_state, 0, sizeof(parser_state_t));
-        return gc_state.tool_length_offset;
+        _tool_length_offset = tlo;
+        // memset(&gc_state, 0, sizeof(parser_state_t));
+        return _tool_length_offset;
     }
     
     void RapidChange_ATC::set_current_tool(uint8_t tool_num) {
         _current_tool = tool_num;
-        // gc_state.current_tool = tool_num;
+        // memset(&gc_state, 0, sizeof(parser_state_t));
+        gc_state.current_tool = tool_num;
+        gc_state.selected_tool = tool_num;
     }
     
     void RapidChange_ATC::unload_tool() {

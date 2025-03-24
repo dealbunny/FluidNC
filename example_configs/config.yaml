@@ -298,7 +298,7 @@ atc_rapidchange:
   direction: NEGATIVE
   number_of_pockets: 4
   pocket_offset: 45.000
-  x_pocket_1: 610.500
+  x_pocket_1: 612.200
   y_pocket_1: 1144.000
   z_engage: -92.000
   z_traverse: -1.000
@@ -322,4 +322,5 @@ atc_rapidchange:
   check_tool_unloaded_max_travel: 70.000
   check_tool_unloaded_distance: -60.000
   check_tool_unloaded_seek_feedrate: 500
-# G53 G01 X610.500 Y1144.00 Z0 F5000
+# G53 G01 X612.200 Y1144.00 Z0 F5000
+# G53 G01 Z-92 F500
