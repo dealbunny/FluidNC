@@ -11,8 +11,8 @@ axes:
   shared_stepper_disable_pin: NO_PIN
   x:
     steps_per_mm: 160.000
-    max_rate_mm_per_min: 10000.000
-    acceleration_mm_per_sec2: 400.000
+    max_rate_mm_per_min: 15000.000
+    acceleration_mm_per_sec2: 200.000
     max_travel_mm: 730.000
     soft_limits: true
     homing:
@@ -38,8 +38,8 @@ axes:
 
   y:
     steps_per_mm: 160.000
-    max_rate_mm_per_min: 10000.000
-    acceleration_mm_per_sec2: 400.000
+    max_rate_mm_per_min: 15000.000
+    acceleration_mm_per_sec2: 100.000
     max_travel_mm: 1145.000
     # max_travel_mm: 1250.000 #MAX TRAVEL
     soft_limits: true
@@ -102,7 +102,7 @@ axes:
   z:
     steps_per_mm: 400.000
     max_rate_mm_per_min: 2200.000
-    acceleration_mm_per_sec2: 125.000
+    acceleration_mm_per_sec2: 100.000
     max_travel_mm: 135.000
     soft_limits: true
     homing:
@@ -298,9 +298,9 @@ atc_rapidchange:
   direction: NEGATIVE
   number_of_pockets: 4
   pocket_offset: 45.000
-  x_pocket_1: 612.700
-  y_pocket_1: 1144.700
-  z_engage: -100.000
+  x_pocket_1: 611.900
+  y_pocket_1: 1144.100
+  z_engage: -108.000
   z_traverse: -1.000
   z_safe_clearance: -1.000
   engage_feed_rate: 2200
@@ -315,13 +315,13 @@ atc_rapidchange:
   seek_feed_rate: 300
   seek_retreat: 5
   set_feed_rate: 100
-  set_tool_max_travel: 40
+  set_tool_max_travel: 50
   x_atc_manual: 0
   y_atc_manual: 0
   check_tool_unloaded: true
-  check_tool_unloaded_max_travel: 71.000
-  check_tool_unloaded_distance: -60.000
+  check_tool_unloaded_max_travel: 85.000
+  check_tool_unloaded_distance: -70.000
   check_tool_unloaded_seek_feedrate: 600
-# G53 G01 X612.200 Y1144.00 Z0 F5000
+# G53 G01 X611.900 Y1145.00 Z0 F5000
 # G53 G01 X477.200 Y1144.00 Z0 F5000
 # G53 G01 Z-92 F500
