@@ -128,7 +128,7 @@ namespace ATCs {
         handler.item("check_tool_unloaded_seek_feedrate", _check_tool_unloaded_seek_feedrate);
     }
 
-    bool RapidChange_ATC::tool_change(uint8_t new_tool, bool pre_select, bool set_tool) {
+    bool RapidChange_ATC::tool_change(tool_t new_tool, bool pre_select, bool set_tool) {
         bool spindle_was_on = false;
         
         _current_tool = gc_state.current_tool == -1 ? 0 : gc_state.current_tool;

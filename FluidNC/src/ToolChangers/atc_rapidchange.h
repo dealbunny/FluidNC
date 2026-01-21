@@ -3,12 +3,12 @@
 
 #pragma once
 
-#include "src/Config.h"
+#include "../Config.h"
 
-#include "src/Configuration/Configurable.h"
+#include "../Configuration/Configurable.h"
 
-#include "src/Channel.h"
-#include "src/Module.h"
+#include "../Channel.h"
+#include "../Module.h"
 #include "atc.h"
 #include "../Machine/Macros.h"
 
@@ -78,9 +78,9 @@ namespace ATCs {
 
     public:
         // tool pockets
-        int   _alignment = X_AXIS;
-        int   _direction = POSITIVE;
-        int   _number_of_pockets;
+        uint32_t _alignment = X_AXIS;
+        uint32_t _direction = POSITIVE;
+        int      _number_of_pockets;
         float _pocket_offset;
 
         // magazine references
@@ -114,8 +114,8 @@ namespace ATCs {
         float _z_safe_tool_setter;
 
         // dust cover
-        int   _dust_cover_axis = 3;
-        float _dust_cover_open_position;
+        uint32_t _dust_cover_axis = 3;
+        float    _dust_cover_open_position;
         float _dust_cover_closed_position;
         bool  _dust_cover_use_output = false;
         Pin   _dust_cover_pin;
@@ -146,7 +146,7 @@ namespace ATCs {
 
         void init() override;
         void probe_notification() override;
-        bool tool_change(uint8_t value, bool pre_select, bool set_tool) override;
+        bool tool_change(tool_t value, bool pre_select, bool set_tool) override;
         
         void validate() override {}
 
