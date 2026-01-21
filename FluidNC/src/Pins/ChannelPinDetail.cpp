@@ -4,15 +4,22 @@
 #include "ChannelPinDetail.h"
 
 namespace Pins {
-    ChannelPinDetail::ChannelPinDetail(Channel* channel, int number, const PinOptionsParser& options) :
-        PinDetail(number), _channel(channel) {
+    ChannelPinDetail::ChannelPinDetail(UartChannel* channel, pinnum_t index, const PinOptionsParser& options) :
+        PinDetail(index), _channel(channel) {
+        _name = _channel->name();
+        _name += ".";
+        _name += std::to_string(index);
+
         for (auto opt : options) {
             if (opt.is("pu")) {
                 setAttr(PinAttributes::PullUp);
+                _name += ":pu";
             } else if (opt.is("pd")) {
                 setAttr(PinAttributes::PullDown);
+                _name += ":pd";
             } else if (opt.is("low")) {
                 setAttr(PinAttributes::ActiveLow);
+                _name += ":low";
             } else if (opt.is("high")) {
                 // Default: Active HIGH.
             }
@@ -23,33 +30,23 @@ namespace Pins {
         return PinCapabilities::Output | PinCapabilities::Input | PinCapabilities::PWM | PinCapabilities::Void;
     }
 
-    void IRAM_ATTR ChannelPinDetail::write(int high) {
+    void IRAM_ATTR ChannelPinDetail::write(bool high) {
         if (high == _value) {
             return;
         }
         _value = high;
-#if 0
-        std::string s = "io.";
-
-        s += std::to_string(_index);
-        s += "=";
-        s += std::to_string(high);
-        _channel->out(s, "SET:");
-#else
         //        _channel->write(high ? 0xC5 : 0xC4);
         //        _channel->write(0x80 + _index);
         _channel->writeUTF8(_index + (high ? Channel::PinHighFirst : Channel::PinLowFirst));
-#endif
     }
     uint32_t ChannelPinDetail::maxDuty() {
-        return 999;
+        return 1000;
     }
     void IRAM_ATTR ChannelPinDetail::setDuty(uint32_t duty) {
-        printf("pwm index %d duty %d cmd %x\n", _index, duty, 0x10000 + (_index << 10) + duty);
         _channel->writeUTF8(0x10000 + (_index << 10) + duty);
     }
 
-    int ChannelPinDetail::read() {
+    bool ChannelPinDetail::read() {
         return _value;
     }
     void ChannelPinDetail::setAttr(PinAttributes attr, uint32_t frequency) {
@@ -79,28 +76,16 @@ namespace Pins {
         }
 
         // The second parameter is used to maintain a list of pin values in the Channel
-        _channel->setAttr(_index, _attributes.has(Pins::PinAttributes::Input) ? &this->_value : nullptr, s, "INI:");
+        Assert(_channel->setAttr(_index, _attributes.has(Pins::PinAttributes::Input) ? &this->_value : nullptr, s),
+               "Expander pin configuration failed: %s %s",
+               _channel->name(),
+               s.c_str());
     }
     PinAttributes ChannelPinDetail::getAttr() const {
         return _attributes;
     }
-    std::string ChannelPinDetail::toString() {
-        std::string s = _channel->name();
-        s += ".";
-        s += std::to_string(_index);
-        if (_attributes.has(PinAttributes::ActiveLow)) {
-            s += ":low";
-        }
-        if (_attributes.has(PinAttributes::PullUp)) {
-            s += ":pu";
-        }
-        if (_attributes.has(PinAttributes::PullDown)) {
-            s += ":pd";
-        }
-        return s;
-    }
 
-    void ChannelPinDetail::registerEvent(EventPin* obj) {
+    void ChannelPinDetail::registerEvent(InputPin* obj) {
         _channel->registerEvent(_index, obj);
     }
 }

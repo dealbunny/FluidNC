@@ -5,11 +5,12 @@
 
 #pragma once
 
-#include "Types.h"
+#include "State.h"
 
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
 #include "Config.h"
+#include "Alarm.h"
 
 // Line buffer size from the serial input stream to be executed.Also, governs the size of
 // each of the startup blocks, as they are each stored as a string of this size.
@@ -50,28 +51,6 @@ extern volatile bool rtCycleStop;
 
 extern volatile bool runLimitLoop;
 
-// Alarm codes.
-enum class ExecAlarm : uint8_t {
-    None                  = 0,
-    HardLimit             = 1,
-    SoftLimit             = 2,
-    AbortCycle            = 3,
-    ProbeFailInitial      = 4,
-    ProbeFailContact      = 5,
-    HomingFailReset       = 6,
-    HomingFailDoor        = 7,
-    HomingFailPulloff     = 8,
-    HomingFailApproach    = 9,
-    SpindleControl        = 10,
-    ControlPin            = 11,
-    HomingAmbiguousSwitch = 12,
-    HardStop              = 13,
-    Unhomed               = 14,
-    Init                  = 15,
-};
-
-extern volatile ExecAlarm lastAlarm;
-
 #include <map>
 extern const std::map<ExecAlarm, const char*> AlarmNames;
 
@@ -90,6 +69,8 @@ extern const ArgEvent spindleOverrideEvent;
 extern const ArgEvent accessoryOverrideEvent;
 extern const ArgEvent limitEvent;
 extern const ArgEvent faultPinEvent;
+extern const ArgEvent pinActiveEvent;
+extern const ArgEvent pinInactiveEvent;
 
 extern const ArgEvent reportStatusEvent;
 
@@ -107,10 +88,11 @@ extern const NoArgEvent restartEvent;
 extern const NoArgEvent fullResetEvent;
 
 extern const NoArgEvent runStartupLinesEvent;
+extern const NoArgEvent homingButtonEvent;
 
 // extern const NoArgEvent statusReportEvent;
 
-extern xQueueHandle event_queue;
+extern QueueHandle_t event_queue;
 
 extern bool pollingPaused;
 
@@ -125,7 +107,7 @@ void protocol_handle_events();
 void send_alarm(ExecAlarm alarm);
 void send_alarm_from_ISR(ExecAlarm alarm);
 
-inline void protocol_send_event(const Event* evt, int arg) {
+inline void protocol_send_event(const Event* evt, uint32_t arg) {
     protocol_send_event(evt, reinterpret_cast<void*>(arg));
 }
 

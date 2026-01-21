@@ -1,13 +1,17 @@
 #include "EventPin.h"
-#include "src/Report.h"
+#include "Report.h"
 
-#include "src/Protocol.h"  // protocol_send_event
+#include "Protocol.h"  // protocol_send_event
 
 void EventPin::trigger(bool active) {
-    update(active);
-    log_debug(_legend << " " << active);
+    InputPin::trigger(active);
     if (active) {
-        protocol_send_event(_event, this);
+        if (state_is(State::Starting)) {
+            if (_alarm != ExecAlarm::None) {
+                send_alarm(_alarm);
+            }
+        } else {
+            protocol_send_event(_event, this);
+        }
     }
-    report_recompute_pin_string();
 }

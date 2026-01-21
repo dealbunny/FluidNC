@@ -1,22 +1,19 @@
 #pragma once
 
-#include "src/Event.h"
+#include "Event.h"
+#include "InputPin.h"
+#include "Alarm.h"
 #include <string>
 
-class EventPin {
+class EventPin : public InputPin {
 protected:
-    const Event* _event;  
-    std::string  _legend;  // The name that appears in init() messages and the name of the configuration item
+    const Event* _event;
+    ExecAlarm    _alarm;
 
 public:
+    EventPin(const Event* event, const ExecAlarm alarm, const char* legend) : InputPin(legend), _event(event), _alarm(alarm) {};
 
-    EventPin(const Event* event, const char* legend) : _event(event), _legend(legend) {};
-
-    virtual void update(bool state) {};
-
-    virtual void trigger(bool active);
-
-    const std::string& legend() { return _legend; }
+    void trigger(bool active) override;
 
     ~EventPin() {}
 };

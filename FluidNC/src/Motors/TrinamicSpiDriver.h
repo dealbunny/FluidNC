@@ -4,8 +4,8 @@
 #pragma once
 
 #include "TrinamicBase.h"
-#include "../Pin.h"
-#include "../PinMapper.h"
+#include "Pin.h"
+#include "PinMapper.h"
 
 #include <cstdint>
 
@@ -26,7 +26,7 @@ namespace MotorDrivers {
         // Configuration handlers:
         void afterParse() override {
             if (!_spi_setup_done) {
-                if (daisy_chain_cs_id == 255) {
+                if (daisy_chain_cs_id == INVALID_PINNUM) {
                     // Either it is not a daisy chain or this is the first daisy-chained TMC in the config file
                     Assert(_cs_pin.defined(), "TMC cs_pin: pin must be configured");
                     if (_spi_index != -1) {
@@ -63,6 +63,10 @@ namespace MotorDrivers {
             handler.item("stallguard", _stallguard, -64, 63);
             handler.item("stallguard_debug", _stallguardDebugMode);
             handler.item("toff_coolstep", _toff_coolstep, 2, 15);
+
+            handler.item("diag0_error", _diag0_error);
+            handler.item("diag0_otpw", _diag0_otpw);
+            handler.item("diag0_int_pushpull", _diag0_int_pushpull);
         }
 
     protected:
@@ -70,11 +74,15 @@ namespace MotorDrivers {
         int32_t _spi_index      = -1;
         bool    _spi_setup_done = false;
 
+        bool _diag0_error        = false;
+        bool _diag0_otpw         = false;
+        bool _diag0_int_pushpull = false;
+
         static constexpr int _spi_freq = 100000;
 
         void config_message() override;
 
-        uint8_t setupSPI();
+        pinnum_t setupSPI();
 
         bool    reportTest(uint8_t result);
         uint8_t toffValue();

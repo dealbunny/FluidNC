@@ -4,7 +4,7 @@
 
 #pragma once
 
-#include "../Configuration/Configurable.h"
+#include "Configuration/Configurable.h"
 #include "LimitPin.h"
 
 namespace MotorDrivers {
@@ -17,22 +17,19 @@ namespace Machine {
 
 namespace Machine {
     class Motor : public Configuration::Configurable {
-        LimitPin* _negLimitPin;
-        LimitPin* _posLimitPin;
-        LimitPin* _allLimitPin;
+        axis_t  _axis;
+        motor_t _motorNum;
 
-        int _axis;
-        int _motorNum;
+        LimitPin _negLimitPin;
+        LimitPin _posLimitPin;
+        LimitPin _allLimitPin;
 
     public:
-        Motor(int axis, int motorNum) : _axis(axis), _motorNum(motorNum) {}
+        Motor(axis_t axis, motor_t motorNum);
 
         MotorDrivers::MotorDriver* _driver  = nullptr;
         float                      _pulloff = 1.0f;  // mm
 
-        Pin  _negPin;
-        Pin  _posPin;
-        Pin  _allPin;
         bool _hardLimits = false;
 
         // Configuration system helpers:
@@ -41,9 +38,11 @@ namespace Machine {
         bool hasSwitches();
         bool isReal();
         void makeDualSwitches();
-        void limitOtherAxis(int axis);
+        void limitOtherAxis(axis_t axis);
         void init();
         void config_motor();
+        bool can_home();
+        bool supports_homing_dir(bool positive);
         ~Motor();
     };
 }

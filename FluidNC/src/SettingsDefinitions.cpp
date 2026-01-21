@@ -20,9 +20,6 @@ IntSetting* sd_fallback_cs;
 
 EnumSetting* message_level;
 
-std::vector<std::unique_ptr<MachineConfigProxySetting<float>>>   float_proxies;
-std::vector<std::unique_ptr<MachineConfigProxySetting<int32_t>>> int_proxies;
-
 const enum_opt_t messageLevels = {
     // clang-format off
     { "None", MsgLevelNone },
@@ -38,38 +35,63 @@ const enum_opt_t onoffOptions = { { "OFF", 0 }, { "ON", 1 } };
 
 EnumSetting* gcode_echo;
 
-void make_coordinate(CoordIndex index, const char* name) {
-    float coord_data[MAX_N_AXIS] = { 0.0 };
-    auto  coord                  = new Coordinates(name);
-    coords[index]                = coord;
-    if (!coord->load()) {
+void make_coordinate(CoordIndex index, const char* name, bool is_saved) {
+    auto coord    = new Coordinates(name);
+    coords[index] = coord;
+
+    if (is_saved) {
+        if (!coord->load()) {
+            coords[index]->setDefault();
+        }
+    } else {
         coords[index]->setDefault();
     }
 }
 
-#define FLOAT_PROXY(number, name, configvar)                                                                                               \
-    float_proxies.emplace_back(                                                                                                            \
-        std::make_unique<MachineConfigProxySetting<float>>(number, name, [](MachineConfig const& config) { return configvar; }));
+void float_proxy(axis_t axis, uint32_t grbl_number, const char* name, float* varp) {
+    // The two strings allocated below are intentionally not freed
+    char* grbl_name = new char[4];
+    snprintf(grbl_name, 4, "%d", int(grbl_number) + int(axis));
+
+    char* fluidnc_name = new char[strlen(name) + 2];
+    sprintf(fluidnc_name, "%s%s", name, Axes::axisName(axis));
+
+    // Creation of any setting inserts it into the settings list, so we
+    // do not need to keep the pointer here
+    new FloatProxySetting(grbl_name, fluidnc_name, varp);
+}
 
 #define INT_PROXY(number, name, configvar)                                                                                                 \
-    int_proxies.emplace_back(                                                                                                              \
-        std::make_unique<MachineConfigProxySetting<int>>(number, name, [](MachineConfig const& config) { return configvar; }));
+    {                                                                                                                                      \
+        new IntProxySetting(number, name, [](MachineConfig const& config) { return configvar; });                                          \
+    }
+
+void make_coordinates() {
+    // Propagate old coordinate system data to the new format if necessary.
+    // G54 - G59 work coordinate systems, G28, G30 reference positions, etc
+    make_coordinate(CoordIndex::G54, "G54", true);
+    make_coordinate(CoordIndex::G55, "G55", true);
+    make_coordinate(CoordIndex::G56, "G56", true);
+    make_coordinate(CoordIndex::G57, "G57", true);
+    make_coordinate(CoordIndex::G58, "G58", true);
+    make_coordinate(CoordIndex::G59, "G59", true);
+    if (MAX_N_AXIS > U_AXIS) {
+        make_coordinate(CoordIndex::G59_1, "G59.1", true);
+    }
+    if (MAX_N_AXIS > V_AXIS) {
+        make_coordinate(CoordIndex::G59_2, "G59.2", true);
+    }
+    if (MAX_N_AXIS > W_AXIS) {
+        make_coordinate(CoordIndex::G59_3, "G59.3", true);
+    }
+    make_coordinate(CoordIndex::G28, "G28", true);
+    make_coordinate(CoordIndex::G30, "G30", true);
+    make_coordinate(CoordIndex::G92, "G92", false);
+    make_coordinate(CoordIndex::TLO, "TLO", false);
+}
 
 void make_settings() {
     Setting::init();
-
-    // Propagate old coordinate system data to the new format if necessary.
-    // G54 - G59 work coordinate systems, G28, G30 reference positions, etc
-    make_coordinate(CoordIndex::G54, "G54");
-    make_coordinate(CoordIndex::G55, "G55");
-    make_coordinate(CoordIndex::G56, "G56");
-    make_coordinate(CoordIndex::G57, "G57");
-    make_coordinate(CoordIndex::G58, "G58");
-    make_coordinate(CoordIndex::G59, "G59");
-    make_coordinate(CoordIndex::G28, "G28");
-    make_coordinate(CoordIndex::G30, "G30");
-    make_coordinate(CoordIndex::G92, "G92");
-    make_coordinate(CoordIndex::TLO, "TLO");
 
     message_level = new EnumSetting("Which Messages", EXTENDED, WG, NULL, "Message/Level", MsgLevelInfo, &messageLevels);
 
@@ -86,35 +108,47 @@ void make_settings() {
         new StringSetting("Message issued at startup", EXTENDED, WG, NULL, "Start/Message", "Grbl \\V [FluidNC \\B (\\R) \\H]", 0, 40);
 
     gcode_echo = new EnumSetting("GCode Echo Enable", WEBSET, WG, NULL, "GCode/Echo", 0, &onoffOptions);
+}
 
+void make_proxies() {
     // Some gcode senders expect Grbl to report certain numbered settings to improve
     // their reporting. The following macros set up various legacy numbered Grbl settings,
     // which are derived from MachineConfig settings.
 
-    // 130-132: Max travel (mm)
-    FLOAT_PROXY("130", "Grbl/MaxTravel/X", config._axes->_axis[0]->_maxTravel)
-    FLOAT_PROXY("131", "Grbl/MaxTravel/Y", config._axes->_axis[1]->_maxTravel)
-    FLOAT_PROXY("132", "Grbl/MaxTravel/Z", config._axes->_axis[2]->_maxTravel)
+    // We do this with multiple loops so the setting numbers are displayed in the expected order
+    auto   n_axis = Axes::_numberAxis;
+    axis_t axis;
 
-    // 120-122: Acceleration (mm/sec^2)
-    FLOAT_PROXY("120", "Grbl/Acceleration/X", config._axes->_axis[0]->_acceleration)
-    FLOAT_PROXY("121", "Grbl/Acceleration/Y", config._axes->_axis[1]->_acceleration)
-    FLOAT_PROXY("122", "Grbl/Acceleration/Z", config._axes->_axis[2]->_acceleration)
+    axis = n_axis;
+    do {
+        --axis;
+        float_proxy(axis, 130, "Grbl/MaxTravel/", &(config->_axes->_axis[axis]->_maxTravel));
+    } while (axis);
 
-    // 110-112: Max rate (mm/min)
-    FLOAT_PROXY("110", "Grbl/MaxRate/X", config._axes->_axis[0]->_maxRate)
-    FLOAT_PROXY("111", "Grbl/MaxRate/Y", config._axes->_axis[1]->_maxRate)
-    FLOAT_PROXY("112", "Grbl/MaxRate/Z", config._axes->_axis[2]->_maxRate)
+    axis = n_axis;
+    do {
+        --axis;
+        float_proxy(axis, 120, "Grbl/Acceleration/", &(config->_axes->_axis[axis]->_acceleration));
+    } while (axis);
 
-    // 100-102: Resolution (steps/mm)
-    FLOAT_PROXY("100", "Grbl/Resolution/X", config._axes->_axis[0]->_stepsPerMm)
-    FLOAT_PROXY("101", "Grbl/Resolution/Y", config._axes->_axis[1]->_stepsPerMm)
-    FLOAT_PROXY("102", "Grbl/Resolution/Z", config._axes->_axis[2]->_stepsPerMm)
+    axis = n_axis;
+    do {
+        --axis;
+        float_proxy(axis, 110, "Grbl/MaxRate/", &(config->_axes->_axis[axis]->_maxRate));
+    } while (axis);
 
-    INT_PROXY("3", "Grbl/InvertMask", Machine::Stepping::direction_mask)
-    INT_PROXY("20", "Grbl/SoftLimitsEnable", config._axes->_axis[0]->_softLimits)
-    INT_PROXY("21", "Grbl/HardLimitsEnable", config._axes->hasHardLimits())
-    INT_PROXY("22", "Grbl/HomingCycleEnable", (bool)Axes::homingMask)
-    INT_PROXY("23", "Grbl/HomingInvertMask", Homing::direction_mask)
+    axis = n_axis;
+    do {
+        --axis;
+        float_proxy(axis, 100, "Grbl/Resolution/", &(config->_axes->_axis[axis]->_stepsPerMm));
+    } while (axis);
+
     INT_PROXY("32", "Grbl/LaserMode", spindle->isRateAdjusted())
+
+    INT_PROXY("30", "Grbl/MaxSpindleSpeed", spindle->maxSpeed())
+
+    INT_PROXY("23", "Grbl/HomingDirections", Homing::direction_mask);
+    INT_PROXY("22", "Grbl/HomingCycleEnable", (bool)Axes::homingMask);
+    INT_PROXY("21", "Grbl/HardLimitsEnable", config._axes->hasHardLimits());
+    INT_PROXY("20", "Grbl/SoftLimitsEnable", config._axes->_axis[0]->_softLimits);
 }

@@ -21,8 +21,6 @@ namespace Spindles {
         void groupCommon(Configuration::HandlerBase& handler) {
             handler.item("output_pin", _output_pin);
             handler.item("enable_pin", _enable_pin);
-            handler.item("disable_with_s0", _disable_with_zero_speed);
-            handler.item("s0_with_disable", _zero_speed_with_disable);
 
             Spindle::group(handler);
         }
@@ -59,8 +57,6 @@ namespace Spindles {
         Pin _enable_pin;
         Pin _output_pin;
         Pin _direction_pin;
-        // _disable_with_zero_speed forces a disable when speed is 0
-        bool _disable_with_zero_speed = false;
         // _zero_speed_with_disable forces speed to 0 when disabled
         bool _zero_speed_with_disable = true;
 

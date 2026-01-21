@@ -5,7 +5,7 @@
 #include "Report.h"                 // report_gcode_modes
 #include "Machine/MachineConfig.h"  // config
 #include "RealtimeCmd.h"            // execute_realtime_command
-#include "Limits.h"
+#include "Limit.h"
 #include "Logging.h"
 #include "Job.h"
 #include <string_view>
@@ -13,7 +13,7 @@
 
 Channel::Channel(const std::string& name, bool addCR) : _name(name), _linelen(0), _addCR(addCR) {}
 Channel::Channel(const char* name, bool addCR) : _name(name), _linelen(0), _addCR(addCR) {}
-Channel::Channel(const char* name, int num, bool addCR) : _name(name) {
+Channel::Channel(const char* name, objnum_t num, bool addCR) : _name(name) {
     _name += std::to_string(num);
     _linelen = 0;
     _addCR   = addCR;
@@ -121,10 +121,8 @@ void Channel::autoReportGCodeState() {
 }
 void Channel::autoReport() {
     if (_reportInterval) {
-        auto thisProbeState = config->_probe->get_state();
-        report_recompute_pin_string();
         const char* stateName = state_name();
-        if (_reportOvr || _reportWco || stateName != _lastStateName || thisProbeState != _lastProbe || _lastPinString != report_pin_string ||
+        if (_reportOvr || _reportWco || stateName != _lastStateName || _lastPinString != report_pin_string ||
             (motionState() && (int32_t(xTaskGetTickCount()) - _nextReportTime) >= 0) || (_lastJobActive != Job::active())) {
             if (_reportOvr) {
                 report_ovr_counter = 0;
@@ -135,7 +133,6 @@ void Channel::autoReport() {
                 _reportWco         = false;
             }
             _lastStateName = stateName;
-            _lastProbe     = thisProbeState;
             _lastPinString = report_pin_string;
             _lastJobActive = Job::active();
 
@@ -150,12 +147,11 @@ void Channel::autoReport() {
     }
 }
 
-void Channel::pin_event(uint32_t pinnum, bool active) {
+void Channel::pin_event(pinnum_t pinnum, bool active) {
     try {
-        auto event_pin       = _events.at(pinnum);
-        *_pin_values[pinnum] = active;
-        event_pin->trigger(active);
-    } catch (std::exception& ex) {}
+        auto input_pin = _pins.at(pinnum);
+        protocol_send_event(active ? &pinActiveEvent : &pinInactiveEvent, input_pin);
+    } catch (const std::out_of_range& e) { log_error("Unregistered event from channel pin " << (int)pinnum); }
 }
 
 void Channel::handleRealtimeCharacter(uint8_t ch) {
@@ -180,17 +176,19 @@ void Channel::handleRealtimeCharacter(uint8_t ch) {
 
     _active = true;
     if (cmd == PinACK) {
-        // log_debug("ACK");
-        _ackwait = false;
+        _ackwait = 0;
         return;
     }
     if (cmd == PinNAK) {
-        log_error("Channel device rejected config");
-        // log_debug("NAK");
-        _ackwait = false;
+        log_verbose("NAK");
+        _ackwait = -1;
         return;
     }
-
+    if (cmd == PinRST) {
+        _ackwait = -1;
+        send_alarm(ExecAlarm::ExpanderReset);
+        return;
+    }
     if (cmd >= PinLowFirst && cmd < PinLowLast) {
         pin_event(cmd - PinLowFirst, false);
         return;
@@ -216,7 +214,7 @@ Error Channel::pollLine(char* line) {
     }
     handle();
     while (1) {
-        int ch = -1;
+        int32_t ch = -1;
         if (line && _queue.size()) {
             ch = _queue.front();
             _queue.pop();
@@ -247,13 +245,6 @@ Error Channel::pollLine(char* line) {
     return Error::NoData;
 }
 
-void Channel::setAttr(int index, bool* value, const std::string& attrString, const char* tag) {
-    if (value) {
-        _pin_values[index] = value;
-    }
-    out_acked(attrString, tag);
-}
-
 void Channel::out(const char* s, const char* tag) {
     sendLine(MsgLevelNone, s);
 }
@@ -266,18 +257,10 @@ void Channel::out_acked(const std::string& s, const char* tag) {
     out(s, tag);
 }
 
-void Channel::ready() {
-#if 0
-    // At the moment this is unnecessary because initializing
-    // an input pin triggers an initial value event
-    if (!_pin_values.empty()) {
-        out("GET: io.*");
-    }
-#endif
-}
+void Channel::ready() {}
 
-void Channel::registerEvent(uint8_t code, EventPin* obj) {
-    _events[code] = obj;
+void Channel::registerEvent(pinnum_t pinnum, InputPin* obj) {
+    _pins[pinnum] = obj;
 }
 
 void Channel::ack(Error status) {
@@ -299,7 +282,8 @@ void Channel::ack(Error status) {
 
 void Channel::print_msg(MsgLevel level, const char* msg) {
     if (_message_level >= level) {
-        println(msg);
+        write(msg);
+        write("\n");
     }
 }
 
@@ -342,7 +326,7 @@ void Channel::sendLine(MsgLevel level, const std::string* line) {
 // via the std::string* version of send_line().  The original
 // string is freed by the caller sometime after send_line()
 // returns, while the new string is freed by the output task
-// after the message is forwared to the output channel.
+// after the message is forwarded to the output channel.
 // This is the least efficient form, requiring two strings
 // to be allocated and freed, with an intermediate copy.
 // It is used only rarely.
@@ -368,11 +352,11 @@ bool Channel::is_visible(const std::string& stem, std::string extension, bool is
     }
 
     // Convert extension to canonical lower case format
-    std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char c) { return std::tolower(c); });
+    std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char c) { return ::tolower(c); });
 
     // common gcode extensions
     std::string_view extensions(".g .gc .gco .gcode .nc .ngc .ncc .txt .cnc .tap");
-    int              pos = 0;
+    size_t           pos = 0;
     while (extensions.length()) {
         auto             next_pos       = extensions.find_first_of(' ', pos);
         std::string_view next_extension = extensions.substr(0, next_pos);
